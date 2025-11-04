@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ChatBot</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 450px;
+            height: 650px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        #output {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .typing {
+            opacity: 0.7;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">🤖 AI ChatBot</div>
+        <div id="output">Welcome! Ask me anything...</div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Type your message..." />
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+    <script>
+        const chatbotkey = "AIzaSyDBL7ACOgsfWGMpaNecWrtnnd6bhi0tvhk";
+        const input = document.getElementById("user-input");
+        const send = document.getElementById("send-btn");
+        const box = document.getElementById("output");
+        
+        // Test input functionality
+        input.addEventListener('input', function() {
+            console.log('Input working:', this.value);
+        });
+        
+        // Focus input on page load
+        window.onload = () => input.focus();
+
+        send.onclick = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+
+            box.innerHTML += `\n\n🧑 You: ${text}`;
+            input.value = "";
+            box.innerHTML += "\n\n🤖 Bot: ";
+            box.innerHTML += `<span class="typing">Typing...</span>`;
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch(
+                    ` https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${chatbotkey}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+                    }
+                );
+                const data = await res.json();
+                const output = data?.candidates[0]?.content?.parts[0].text || "Sorry, I couldn't process that.";
+                box.innerHTML = box.innerHTML.replace('<span class="typing">Typing...</span>', output);
+            } catch (error) {
+                box.innerHTML = box.innerHTML.replace('<span class="typing">Typing...</span>', "Connection error. Please try again.");
+            }
+            box.scrollTop = box.scrollHeight;
+        };
+
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                send.click();
+            }
+        });
+        
+        // Additional input event listeners for debugging
+        input.addEventListener('focus', () => console.log('Input focused'));
+        input.addEventListener('blur', () => console.log('Input blurred'));
+    </script>
+</body>
+
+</html>
